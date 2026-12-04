@@ -8,10 +8,10 @@
 ## Phase 1: `VpnService` Foundation & Tunnel Loop (Week 1)
 *Reference: [03_Network_and_Packet_Engine.md](./03_Network_and_Packet_Engine.md) · Progress Log: [Phase_1_Vpn_Foundation.md](./progress/Phase_1_Vpn_Foundation.md)*
 
-- [ ] Subclass `android.net.VpnService` as `TraceVoidVpnService`.
-- [ ] Configure `Builder.setSession()`, `addAddress("10.0.0.2", 32)`, and `addDnsServer("8.8.8.8")`.
-- [ ] Read raw bytes from `FileInputStream(fileDescriptor)` using direct `ByteBuffer` pooling.
-- [ ] Implement `VpnStateHolder` singleton for reactive `ON`/`OFF` state.
+- [x] Subclass `android.net.VpnService` as `TraceVoidVpnService`.
+- [x] Configure `Builder.setSession()`, `addAddress("10.0.0.2", 32)`, and `addDnsServer("8.8.8.8")`.
+- [x] Read raw bytes from `FileInputStream(fileDescriptor)` using direct `ByteBuffer` pooling.
+- [x] Implement `VpnStateHolder` singleton for reactive `ON`/`OFF` state.
 
 ---
 
