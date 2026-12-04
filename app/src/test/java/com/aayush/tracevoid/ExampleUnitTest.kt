@@ -1,17 +1,14 @@
 package com.aayush.tracevoid
 
-import org.junit.Test
-
-import org.junit.Assert.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 /**
- * Example local unit test, which will execute on the development machine (host).
- *
- * See [testing documentation](http://d.android.com/tools/testing).
+ * Baseline local unit test running on JUnit 5 Platform.
  */
 class ExampleUnitTest {
     @Test
-    fun addition_isCorrect() {
+    fun `addition - two plus two - equals four`() {
         assertEquals(4, 2 + 2)
     }
 }
