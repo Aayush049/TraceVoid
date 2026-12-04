@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">TraceVoid</string>
+    <string name="vpn_notification_channel_name">TraceVoid VPN Sentry</string>
+    <string name="vpn_notification_channel_description">Ongoing status notification while TraceVoid inspects local network traffic.</string>
+    <string name="vpn_notification_title">TraceVoid Shield Active</string>
+    <string name="vpn_notification_text">Local network sentry is inspecting traffic on-device.</string>
+    <string name="vpn_notification_action_stop">Stop</string>
 </resources>
