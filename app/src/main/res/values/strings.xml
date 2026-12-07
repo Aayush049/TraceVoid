@@ -5,4 +5,9 @@
     <string name="vpn_notification_title">TraceVoid Shield Active</string>
     <string name="vpn_notification_text">Local network sentry is inspecting traffic on-device.</string>
     <string name="vpn_notification_action_stop">Stop</string>
+
+    <string name="nav_dashboard">Shield</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_logs">Logs</string>
+    <string name="splash_subtitle">LOCAL NETWORK SENTRY</string>
 </resources>

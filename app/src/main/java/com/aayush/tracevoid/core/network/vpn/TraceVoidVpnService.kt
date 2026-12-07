@@ -16,6 +16,9 @@ import com.aayush.tracevoid.MainActivity
 import com.aayush.tracevoid.R
 import com.aayush.tracevoid.core.common.Dispatcher
 import com.aayush.tracevoid.core.common.TraceVoidDispatchers
+import com.aayush.tracevoid.core.database.ConnectionLogBatcher
+import com.aayush.tracevoid.core.database.preferences.UserPreferencesRepository
+import com.aayush.tracevoid.core.network.rules.TrackerRuleRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -23,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.io.FileInputStream
 import java.io.IOException
@@ -50,6 +54,22 @@ class TraceVoidVpnService : VpnService() {
     @Dispatcher(TraceVoidDispatchers.PacketLoop)
     lateinit var packetLoopDispatcher: CoroutineDispatcher
 
+    @Inject
+    @Dispatcher(TraceVoidDispatchers.IO)
+    lateinit var ioDispatcher: CoroutineDispatcher
+
+    @Inject
+    lateinit var packetPipeline: PacketPipeline
+
+    @Inject
+    lateinit var trackerRuleRepository: TrackerRuleRepository
+
+    @Inject
+    lateinit var connectionLogBatcher: ConnectionLogBatcher
+
+    @Inject
+    lateinit var userPreferencesRepository: UserPreferencesRepository
+
     private val serviceJob = SupervisorJob()
     private val serviceScope by lazy { CoroutineScope(serviceJob + packetLoopDispatcher) }
     private val tunnelLock = Any()
@@ -57,6 +77,7 @@ class TraceVoidVpnService : VpnService() {
 
     private var vpnInterface: ParcelFileDescriptor? = null
     private var tunnelJob: Job? = null
+    private var preferencesJob: Job? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -101,7 +122,15 @@ class TraceVoidVpnService : VpnService() {
 
             vpnInterface = establishedInterface
             vpnStateHolder.setState(VpnState.ON)
+            connectionLogBatcher.start()
+            preferencesJob?.cancel()
+            preferencesJob = serviceScope.launch(ioDispatcher) {
+                userPreferencesRepository.preferences.collectLatest { prefs ->
+                    packetPipeline.updateBlockedWarnCategories(prefs.blockedWarnCategories)
+                }
+            }
             tunnelJob = serviceScope.launch {
+                trackerRuleRepository.ensureRulesLoaded()
                 runTunnelLoop(establishedInterface)
             }
         }
@@ -154,26 +183,35 @@ class TraceVoidVpnService : VpnService() {
     }
 
     /**
-     * Phase 1 packet sink hook receiving each flipped direct [ByteBuffer] read from `tun0`.
-     * Phase 2 will route this buffer into the zero-allocation `PacketParser` and `DnsDecoder`.
+     * Packet sink hook receiving each flipped direct [ByteBuffer] read from `tun0`.
+     * Delegates IPv4/UDP/TCP/DNS decoding, rootless UID attribution, `DomainTrie` classification,
+     * and non-blocking batched Room logging to [packetPipeline].
      */
     private fun onPacketCaptured(packetBuffer: ByteBuffer) {
-        if (packetBuffer.remaining() <= 0) return
+        packetPipeline.process(packetBuffer)
     }
 
     private fun stopVpn(stopService: Boolean = true) {
         val jobToCancel: Job?
+        val prefsJobToCancel: Job?
         val interfaceToClose: ParcelFileDescriptor?
         synchronized(tunnelLock) {
             isStopping.set(true)
             jobToCancel = tunnelJob
+            prefsJobToCancel = preferencesJob
             interfaceToClose = vpnInterface
             tunnelJob = null
+            preferencesJob = null
             vpnInterface = null
         }
 
         jobToCancel?.cancel()
+        prefsJobToCancel?.cancel()
         runCatching { interfaceToClose?.close() }
+        // Flush on a detached IO scope so Service.onDestroy() cancelling serviceScope cannot abort the final batch write.
+        CoroutineScope(SupervisorJob() + ioDispatcher).launch {
+            connectionLogBatcher.stopAndFlush()
+        }
         vpnStateHolder.setState(VpnState.OFF)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         if (stopService) {

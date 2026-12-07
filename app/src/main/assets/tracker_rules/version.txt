@@ -1,0 +1,2 @@
+duckduckgo-tracker-radar@a358daca7
+rules=432
