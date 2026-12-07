@@ -10,9 +10,9 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Project Scaffold, Architecture & Documentation | Completed (`2026-12-04`) | [Phase_0_Setup_and_Planning.md](./Phase_0_Setup_and_Planning.md) |
 | **Phase 1** | `VpnService` Foundation & Tunnel Loop | Completed (`2026-12-04`) | [Phase_1_Vpn_Foundation.md](./Phase_1_Vpn_Foundation.md) |
-| **Phase 2** | Binary Packet Parsing & DNS Decoder | Not Started | [Phase_2_Packet_and_Dns_Parser.md](./Phase_2_Packet_and_Dns_Parser.md) |
-| **Phase 3** | Rule Matching, App Attribution & Room 3 | Not Started | [Phase_3_Rules_Attribution_and_Room.md](./Phase_3_Rules_Attribution_and_Room.md) |
-| **Phase 4** | Jetpack Compose UI, Splash & Testing | Not Started | [Phase_4_UI_Splash_and_Testing.md](./Phase_4_UI_Splash_and_Testing.md) |
+| **Phase 2** | Binary Packet Parsing & DNS Decoder | Completed (`2026-12-07`) | [Phase_2_Packet_and_Dns_Parser.md](./Phase_2_Packet_and_Dns_Parser.md) |
+| **Phase 3** | Rule Matching, App Attribution & Room 3 | Completed (`2026-12-07`) | [Phase_3_Rules_Attribution_and_Room.md](./Phase_3_Rules_Attribution_and_Room.md) |
+| **Phase 4** | Jetpack Compose UI, Splash & Testing | Completed (`2026-12-07`) | [Phase_4_UI_Splash_and_Testing.md](./Phase_4_UI_Splash_and_Testing.md) |
 
 ---
 
